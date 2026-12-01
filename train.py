@@ -16,6 +16,8 @@ hf_logging.set_verbosity_error()
 ROOT = Path(__file__).resolve().parent
 
 from data_loader import LogCollator, LogDataset, balanced_sampler
+from line_data import LineCollator, LineDataset
+from line_model import LineSupervisedClassifier
 from model import ModernBertClassifier
 from trainer import train
 
@@ -47,6 +49,7 @@ TARGET_RATIO     = 0.4
 BALANCED_SAMPLER = True
 STABLE_ADAMW     = True
 LLRD             = True
+USE_WD_EXEMPT    = True
 SWA              = True
 LOSS_TYPE        = "ce"
 FOCAL_GAMMA      = 2.0
@@ -99,6 +102,7 @@ TARGET_RATIO     = _env_float("MODERA_TARGET_RATIO", TARGET_RATIO)
 BALANCED_SAMPLER = _env_bool("MODERA_BALANCED_SAMPLER", BALANCED_SAMPLER)
 STABLE_ADAMW     = _env_bool("MODERA_STABLE_ADAMW", STABLE_ADAMW)
 LLRD             = _env_bool("MODERA_LLRD", LLRD)
+USE_WD_EXEMPT    = _env_bool("MODERA_USE_WD_EXEMPT", USE_WD_EXEMPT)
 SWA              = _env_bool("MODERA_SWA", SWA)
 LOSS_TYPE        = os.environ.get("MODERA_LOSS_TYPE", LOSS_TYPE)
 FOCAL_GAMMA      = _env_float("MODERA_FOCAL_GAMMA", FOCAL_GAMMA)
@@ -108,6 +112,9 @@ USE_MLP_HEAD     = _env_bool("MODERA_USE_MLP_HEAD", USE_MLP_HEAD)
 USE_PROJ_HEAD    = _env_bool("MODERA_USE_PROJ_HEAD", USE_PROJ_HEAD)
 GRAD_CHECKPOINT  = _env_bool("MODERA_GRAD_CHECKPOINT", GRAD_CHECKPOINT)
 RUN_TAG          = os.environ.get("MODERA_RUN_TAG", "")
+# nhãn theo dòng: LINE_LOSS > 0 thêm loss cho từng dòng, DEDUP chỉ giữ một bản cho mỗi dòng lặp trong cửa sổ
+DEDUP            = _env_bool("MODERA_DEDUP", False)
+LINE_LOSS        = _env_float("MODERA_LINE_LOSS", 0.0)
 OPTIM_EPS_ENV    = os.environ.get("MODERA_OPTIM_EPS")
 OPTIM_EPS        = float(OPTIM_EPS_ENV) if OPTIM_EPS_ENV else None
 OPTIM_VARIANT    = os.environ.get("MODERA_OPTIM", "auto")
@@ -185,8 +192,13 @@ def main():
     print(f"checkpoints saved to {output_dir}")
 
     tokenizer = AutoTokenizer.from_pretrained(str(model_path))
-    train_ds = LogDataset(str(train_csv), tokenizer=tokenizer, max_token_len=MAX_TOKEN_LEN)
-    val_ds = LogDataset(str(val_csv), tokenizer=tokenizer, max_token_len=MAX_TOKEN_LEN)
+    use_lines = DEDUP or LINE_LOSS > 0
+    if use_lines:
+        train_ds = LineDataset(ROOT, DATASET, "train", tokenizer, MAX_TOKEN_LEN, dedup=DEDUP)
+        val_ds = LineDataset(ROOT, DATASET, "val", tokenizer, MAX_TOKEN_LEN, dedup=DEDUP)
+    else:
+        train_ds = LogDataset(str(train_csv), tokenizer=tokenizer, max_token_len=MAX_TOKEN_LEN)
+        val_ds = LogDataset(str(val_csv), tokenizer=tokenizer, max_token_len=MAX_TOKEN_LEN)
 
     all_labels = sorted(set(train_ds.labels) | set(val_ds.labels))
     label2id = {lbl: i for i, lbl in enumerate(all_labels)}
@@ -200,7 +212,10 @@ def main():
     assert MAX_TOKEN_LEN > 0 and MAX_TOKEN_LEN <= 8192, f"MAX_TOKEN_LEN={MAX_TOKEN_LEN} out of [1, 8192]"
     assert BATCH_SIZE * GRAD_ACCUM_STEPS > 0, "effective batch size must be > 0"
 
-    collator = LogCollator(tokenizer=tokenizer, label2id=label2id)
+    if use_lines:
+        collator = LineCollator(tokenizer=tokenizer, label2id=label2id, with_lines=LINE_LOSS > 0)
+    else:
+        collator = LogCollator(tokenizer=tokenizer, label2id=label2id)
 
     loader_gen = torch.Generator()
     loader_gen.manual_seed(SEED)
@@ -222,8 +237,11 @@ def main():
         worker_init_fn=_seed_worker,
     )
 
-    model = ModernBertClassifier(
-        str(model_path), num_labels=len(label2id), pooling=POOLING_TYPE,
+    model_cls = LineSupervisedClassifier if LINE_LOSS > 0 else ModernBertClassifier
+    model_kw = {"line_loss_weight": LINE_LOSS, "line_label_smoothing": LABEL_SMOOTHING} if LINE_LOSS > 0 else {}
+    model = model_cls(
+        **model_kw,
+        model_path=str(model_path), num_labels=len(label2id), pooling=POOLING_TYPE,
         use_mlp_head=USE_MLP_HEAD, head_hidden=HEAD_HIDDEN, head_dropout=HEAD_DROPOUT,
         use_proj_head=USE_PROJ_HEAD, proj_hidden=PROJ_HIDDEN, proj_out=PROJ_OUT,
         grad_checkpoint=GRAD_CHECKPOINT,
@@ -254,7 +272,7 @@ def main():
         label_smoothing=LABEL_SMOOTHING, resume=resume,
         grad_accum_steps=GRAD_ACCUM_STEPS,
         stable_adamw=STABLE_ADAMW,
-        llrd=LLRD, llrd_decay=LLRD_DECAY,
+        llrd=LLRD, llrd_decay=LLRD_DECAY, wd_exempt=USE_WD_EXEMPT,
         swa=SWA, optim_eps=OPTIM_EPS, optim_variant=OPTIM_VARIANT,
         optim_kahan=OPTIM_KAHAN, optim_beta2=OPTIM_BETA2,
         autocast_dtype=torch.bfloat16 if MASTER_FP32 else None,
@@ -268,6 +286,7 @@ def main():
             "use_mlp_head": USE_MLP_HEAD, "head_hidden": HEAD_HIDDEN, "head_dropout": HEAD_DROPOUT,
             "use_proj_head": USE_PROJ_HEAD, "proj_hidden": PROJ_HIDDEN, "proj_out": PROJ_OUT,
             "grad_checkpoint": GRAD_CHECKPOINT,
+            "dedup": DEDUP, "line_loss": LINE_LOSS,
             "loss_type": LOSS_TYPE, "focal_gamma": FOCAL_GAMMA, "focal_alpha": FOCAL_ALPHA, "la_tau": LA_TAU,
             "base_probs": base_probs,
             **env_meta,

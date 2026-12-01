@@ -14,7 +14,7 @@ from metrics import compute_metrics
 
 
 # chia nhóm tham số, lr giảm dần từ head xuống
-def llrd_param_groups(model, top_lr, decay, weight_decay):
+def llrd_param_groups(model, top_lr, decay, weight_decay, wd_exempt=True):
     layer_ids = set()
     for name, _ in model.named_parameters():
         m = re.search(r"encoder\.layers?\.(\d+)\.", name)
@@ -29,7 +29,7 @@ def llrd_param_groups(model, top_lr, decay, weight_decay):
         m = re.search(r"encoder\.layers?\.(\d+)\.", name)
         if m:
             depth_from_top = num_layers - 1 - int(m.group(1))
-        elif name.startswith("classifier") or name.startswith("pool_attn") or name.startswith("proj_head"):
+        elif name.startswith(("classifier", "pool_attn", "proj_head", "line_head")):
             depth_from_top = 0
         elif "embeddings" in name:
             depth_from_top = num_layers
@@ -39,7 +39,7 @@ def llrd_param_groups(model, top_lr, decay, weight_decay):
             depth_from_top = num_layers
 
         layer_lr = top_lr * (decay ** depth_from_top)
-        is_no_decay = any(k in name for k in ("bias", "norm", "LayerNorm"))
+        is_no_decay = wd_exempt and any(k in name for k in ("bias", "norm", "LayerNorm"))
         wd = 0.0 if is_no_decay else weight_decay
 
         key = (layer_lr, wd)
@@ -100,7 +100,7 @@ def train(
     weight_decay=0.01, warmup_ratio=0.1, grad_accum_steps=1,
     alpha_supcon=0.5, supcon_temperature=0.07, label_smoothing=0.1,
     log_every=50, resume=False, extra_meta=None,
-    stable_adamw=False, llrd=False, llrd_decay=0.9,
+    stable_adamw=False, llrd=False, llrd_decay=0.9, wd_exempt=True,
     swa=False, optim_eps=None, optim_variant="auto",
     optim_kahan=None, optim_beta2=None, autocast_dtype=None,
     loss_type="ce", focal_gamma=2.0, focal_alpha=0.25,
@@ -111,7 +111,7 @@ def train(
     id2label = {v: k for k, v in label2id.items()}
     normal_id = label2id.get("normal", 0)
 
-    params = list(model.parameters()) if not llrd else llrd_param_groups(model, lr, llrd_decay, weight_decay)
+    params = list(model.parameters()) if not llrd else llrd_param_groups(model, lr, llrd_decay, weight_decay, wd_exempt)
     # chỗ này dựng optimizer
     optim_meta = {}
     optim_kw = {"lr": lr, "weight_decay": weight_decay}
@@ -204,6 +204,7 @@ def train(
             "stable_adamw": stable_adamw,
             "llrd": llrd,
             "llrd_decay": llrd_decay if llrd else None,
+            "wd_exempt": bool(llrd and wd_exempt),
             "swa": swa,
             "swa_last_k": swa_last_k if swa else None,
             "swa_policy": "last_50%_of_epochs" if swa else None,
@@ -216,7 +217,7 @@ def train(
     for epoch in range(start_epoch, epochs):
         model.train()
         t0 = time.time()
-        running = {"cls": 0.0, "supcon": 0.0, "total": 0.0}
+        running = {"cls": 0.0, "supcon": 0.0, "total": 0.0, "line": 0.0}
         n = 0
 
         pbar = tqdm(train_loader, desc=f"ep {epoch+1}/{epochs}")
@@ -227,6 +228,11 @@ def train(
                 out = model(**inputs)
             proj = getattr(out, "projection", None)
             loss, info = loss_fn(out.logits, out.embeddings, labels, projection=proj)
+            # loss phụ theo từng dòng (chỉ có khi huấn luyện với nhãn dòng)
+            aux = getattr(out, "aux_loss", None)
+            if aux is not None:
+                loss = loss + aux
+                info["line"] = aux.item()
             (loss / grad_accum_steps).backward()
 
             if (step + 1) % grad_accum_steps == 0 or (step + 1) == len(train_loader):

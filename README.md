@@ -12,7 +12,7 @@ huggingface-cli download answerdotai/ModernBERT-large --local-dir models/ModernB
 
 ## Datasets
 
-Structured CSVs from [LogHub](https://github.com/logpai/loghub) (BGL, HDFS_v1, Liberty, Thunderbird). Place under `data/{dataset}/{name}.log_structured.csv`.
+Structured CSVs of BGL, HDFS_v1 and Thunderbird from [LogHub](https://github.com/logpai/loghub); Liberty from the [USENIX CFDR](https://www.usenix.org/cfdr-data). Place under `data/{dataset}/{name}.log_structured.csv` (Liberty: `data/Liberty/liberty2_structured.csv`).
 
 ## Setup
 
@@ -31,4 +31,21 @@ python train.py             # fine-tune ModernBERT-large
 python eval.py              # evaluate the trained checkpoint
 ```
 
-Hyperparameters and dataset selection live as constants at the top of each script.
+Hyperparameters and dataset selection live as constants at the top of each script; each constant can also be set through the matching `MODERA_*` environment variable.
+
+## Line labels and probes
+
+Optional settings of `train.py`:
+
+- `MODERA_LINE_LOSS=1.0` trains with line labels: a second head scores every line and its loss is added to the window loss (attention pooling only).
+- `MODERA_DEDUP=1` keeps one copy of each repeated line in a window, in first-occurrence order.
+- `MODERA_USE_WD_EXEMPT=0` applies weight decay to bias and norm parameters too.
+
+`eval.py` reads these settings and the training dtype from the checkpoint, and also saves line scores for line-label checkpoints; `MODERA_VAL_ONLY=1` scores the validation split only.
+
+```bash
+python probe_insert.py      # insert anomalous lines into normal windows and score them
+python coverage_probe.py    # move, remove or swap anomalous lines in test windows and rescore with fixed weights
+```
+
+`coverage_probe.py` runs in two stages: `MODERA_STAGE=facts` first, then `MODERA_STAGE=score`.

@@ -1,3 +1,4 @@
+import contextlib
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,8 @@ hf_logging.set_verbosity_error()
 ROOT = Path(__file__).resolve().parent
 
 from data_loader import LogCollator, LogDataset
+from line_data import LineCollator, LineDataset
+from line_model import LineSupervisedClassifier
 from metrics import compute_metrics, format_report
 from model import ModernBertClassifier
 
@@ -28,6 +31,7 @@ MODEL_PATH     = "models/ModernBERT-large"
 
 BATCH_SIZE     = 8
 TUNE_THRESHOLD = True
+DTYPES         = {"torch.bfloat16": torch.bfloat16, "torch.float32": torch.float32}
 
 
 def _env_bool_eval(name: str, default: bool) -> bool:
@@ -44,6 +48,8 @@ if "MODERA_DATASET" in os.environ:
     TEST_CSV = f"data/{DATASET}/test.csv"
     VAL_CSV  = f"data/{DATASET}/val.csv"
 TUNE_THRESHOLD = _env_bool_eval("MODERA_TUNE_THRESHOLD", TUNE_THRESHOLD)
+# chỉ chấm val, không đọc test
+VAL_ONLY       = _env_bool_eval("MODERA_VAL_ONLY", False)
 
 
 # tạo thư mục runs/evalN
@@ -56,17 +62,53 @@ def next_run_dir(base, prefix="eval"):
     return out
 
 
+# dtype lúc eval lấy theo checkpoint (bf16 hoặc fp32)
+def checkpoint_dtypes(cfg_meta):
+    param_name = cfg_meta.get("param_dtype", "torch.bfloat16")
+    autocast_name = cfg_meta.get("autocast_dtype")
+    if param_name not in DTYPES or (autocast_name is not None and autocast_name not in DTYPES):
+        raise ValueError(f"unsupported checkpoint dtypes param={param_name} autocast={autocast_name}")
+    return DTYPES[param_name], DTYPES.get(autocast_name)
+
+
+def amp_context(device, autocast_dtype):
+    if autocast_dtype is None:
+        return contextlib.nullcontext()
+    return torch.autocast(device.type, dtype=autocast_dtype)
+
+
 @torch.no_grad()
-def collect_logits(model, loader, device):
+def collect_logits(model, loader, device, autocast_dtype=None, anomaly_id=None, line_store=None):
     model.eval()
     all_logits, all_labels = [], []
     for batch in tqdm(loader, desc="eval", leave=False):
         labels = batch.pop("labels")
         inputs = {k: v.to(device) for k, v in batch.items()}
-        out = model(**inputs)
+        with amp_context(device, autocast_dtype):
+            out = model(**inputs)
         all_logits.append(out.logits.float().cpu())
         all_labels.append(labels)
+        # xác suất bất thường của từng dòng (chỉ có ở model nhãn dòng)
+        if line_store is not None and getattr(out, "line_logits", None) is not None:
+            lp = F.softmax(out.line_logits.float(), dim=-1)[..., anomaly_id].cpu()
+            keep = (inputs["line_labels"] != -100).cpu()
+            ll = (inputs["line_labels"].cpu() == anomaly_id)
+            for i in range(lp.shape[0]):
+                line_store["probs"].append(lp[i][keep[i]].numpy())
+                line_store["anom"].append(ll[i][keep[i]].numpy())
     return torch.cat(all_logits), torch.cat(all_labels)
+
+
+# lưu điểm từng dòng, trả về điểm lớn nhất của các dòng trong mỗi cửa sổ
+def save_lines(store, out_dir, prefix):
+    if not store["probs"]:
+        return None
+    lens = np.array([len(x) for x in store["probs"]])
+    probs = np.concatenate(store["probs"]) if lens.sum() else np.zeros(0)
+    anom = np.concatenate(store["anom"]) if lens.sum() else np.zeros(0, dtype=bool)
+    np.savez(out_dir / f"{prefix}_lines.npz", probs=probs, anom=anom, lens=lens)
+    starts = np.concatenate(([0], np.cumsum(lens)[:-1]))
+    return np.array([probs[s:s + n].max() if n else 0.0 for s, n in zip(starts, lens)])
 
 
 # chọn ngưỡng trên val, xong mới chấm test
@@ -110,6 +152,10 @@ def main():
     use_proj_head = bool(cfg_meta.get("use_proj_head", False))
     proj_hidden = int(cfg_meta.get("proj_hidden", 256))
     proj_out = int(cfg_meta.get("proj_out", 128))
+    param_dtype, autocast_dtype = checkpoint_dtypes(cfg_meta)
+    dedup = bool(cfg_meta.get("dedup", False))
+    line_loss = float(cfg_meta.get("line_loss", 0.0))
+    use_lines = dedup or line_loss > 0
 
     ckpt_dataset = cfg_meta.get("dataset")
     if ckpt_dataset is not None and ckpt_dataset != DATASET:
@@ -127,19 +173,33 @@ def main():
     print(f"  out: {out_dir}")
 
     tokenizer = AutoTokenizer.from_pretrained(str(model_path))
-    test_ds = LogDataset(str(test_csv), tokenizer=tokenizer, max_token_len=max_token_len)
-    collator = LogCollator(tokenizer=tokenizer, label2id=label2id)
-    test_loader = DataLoader(
-        test_ds, batch_size=BATCH_SIZE, shuffle=False, collate_fn=collator,
-        num_workers=4, pin_memory=True, drop_last=False,
-    )
 
-    model = ModernBertClassifier(
-        str(model_path), num_labels=len(label2id), pooling=pooling,
+    # checkpoint train với DEDUP hoặc LINE_LOSS thì đọc dữ liệu kèm nhãn dòng
+    def make_ds(split, csv):
+        if use_lines:
+            return LineDataset(ROOT, DATASET, split, tokenizer, max_token_len, dedup=dedup)
+        return LogDataset(str(csv), tokenizer=tokenizer, max_token_len=max_token_len)
+    if use_lines:
+        collator = LineCollator(tokenizer=tokenizer, label2id=label2id, with_lines=line_loss > 0)
+    else:
+        collator = LogCollator(tokenizer=tokenizer, label2id=label2id)
+    workers = 0 if use_lines else 4
+
+    model_cls = LineSupervisedClassifier if line_loss > 0 else ModernBertClassifier
+    model_kw = {"line_loss_weight": line_loss} if line_loss > 0 else {}
+    model = model_cls(
+        **model_kw,
+        model_path=str(model_path), num_labels=len(label2id), pooling=pooling,
         use_mlp_head=use_mlp_head, head_hidden=head_hidden, head_dropout=head_dropout,
         use_proj_head=use_proj_head, proj_hidden=proj_hidden, proj_out=proj_out,
+        dtype=param_dtype,
     ).to(device)
     model.load_state_dict(state)
+    eval_param_dtype = str(next(model.parameters()).dtype)
+    eval_autocast_dtype = None if autocast_dtype is None else str(autocast_dtype)
+    if eval_param_dtype != str(param_dtype):
+        raise RuntimeError(f"model built in {eval_param_dtype}, checkpoint trained in {param_dtype}")
+    print(f"  param_dtype={eval_param_dtype} autocast={eval_autocast_dtype}")
     if ckpt_attn is not None and model.attn_implementation != ckpt_attn:
         print(f"  WARN attn_implementation mismatch: ckpt={ckpt_attn} runtime={model.attn_implementation}")
 
@@ -148,12 +208,17 @@ def main():
     val_probs_anom = None
     if TUNE_THRESHOLD and val_csv.exists():
         print(f"  tuning threshold on val: {val_csv}")
-        val_ds = LogDataset(str(val_csv), tokenizer=tokenizer, max_token_len=max_token_len)
+        val_ds = make_ds("val", val_csv)
         val_loader = DataLoader(
             val_ds, batch_size=BATCH_SIZE, shuffle=False, collate_fn=collator,
-            num_workers=4, pin_memory=True, drop_last=False,
+            num_workers=workers, pin_memory=True, drop_last=False,
         )
-        val_logits, val_labels = collect_logits(model, val_loader, device)
+        val_store = {"probs": [], "anom": []}
+        val_logits, val_labels = collect_logits(model, val_loader, device, autocast_dtype, anomaly_id, val_store)
+        np.save(out_dir / "val_labels.npy", val_labels.numpy())
+        val_linemax = save_lines(val_store, out_dir, "val")
+        if val_linemax is not None:
+            np.save(out_dir / "val_probs_linemax.npy", val_linemax)
         val_probs_anom = F.softmax(val_logits, dim=-1)[:, anomaly_id].numpy()
         val_is_anom = (val_labels.numpy() == anomaly_id).astype(np.int64)
         val_anom_rate = float(val_is_anom.mean())
@@ -162,7 +227,22 @@ def main():
                           "val_anomaly_rate": val_anom_rate}
         print(f"  val-tuned threshold = {best_thr:.4f} (val F1 = {best_val_f1:.4f}, val anomaly rate = {val_anom_rate:.4f})")
 
-    test_logits, test_labels = collect_logits(model, test_loader, device)
+    if VAL_ONLY:
+        np.save(out_dir / "val_probs.npy", val_probs_anom)
+        (out_dir / "report.json").write_text(json.dumps({"val_only": True, "source_ckpt": CKPT_PATH,
+                                                          "threshold": threshold_meta}, indent=2))
+        print(f"VAL_ONLY: test split not read. saved -> {out_dir}")
+        return
+    test_ds = make_ds("test", test_csv)
+    test_loader = DataLoader(
+        test_ds, batch_size=BATCH_SIZE, shuffle=False, collate_fn=collator,
+        num_workers=workers, pin_memory=True, drop_last=False,
+    )
+    test_store = {"probs": [], "anom": []}
+    test_logits, test_labels = collect_logits(model, test_loader, device, autocast_dtype, anomaly_id, test_store)
+    test_linemax = save_lines(test_store, out_dir, "test")
+    if test_linemax is not None:
+        np.save(out_dir / "test_probs_linemax.npy", test_linemax)
     test_probs = F.softmax(test_logits, dim=-1).numpy()
     labels_np = test_labels.numpy()
     if TUNE_THRESHOLD and threshold_meta["tuned"]:
@@ -179,6 +259,8 @@ def main():
     metrics["anomaly_id"] = int(anomaly_id)
     metrics["label2id"] = {k: int(v) for k, v in label2id.items()}
     metrics["threshold"] = threshold_meta
+    metrics["eval_param_dtype"] = eval_param_dtype
+    metrics["eval_autocast_dtype"] = eval_autocast_dtype
 
     test_anom_rate = float((labels_np == anomaly_id).mean())
     metrics["test_anomaly_rate"] = test_anom_rate
