@@ -49,3 +49,11 @@ python coverage_probe.py    # move, remove or swap anomalous lines in test windo
 ```
 
 `coverage_probe.py` runs in two stages: `MODERA_STAGE=facts` first, then `MODERA_STAGE=score`.
+
+## Lexical line classifiers
+
+```bash
+python lexical_baselines.py
+```
+
+Scores every line with four simple classifiers trained on line labels (line lookup, word and character TF-IDF logistic regression, window rate), takes the maximum over the lines of a window, picks the threshold on validation, and reports test F1, best F1 over all thresholds, regret, average precision, recall by window kind and F1 outside windows of categories unseen in training. Run `build_dataset.py` first; set `MODERA_DATASET` to `BGL`, `Liberty` or `Thunderbird`.
