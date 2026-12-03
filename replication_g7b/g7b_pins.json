@@ -1,0 +1,637 @@
+{
+ "roots_manifest": {
+  "path": "E:/AI/MODERA_G0C/roots_manifest.json",
+  "sha256": "386e99bdf3d89021d5f2f7174140f4a8ee4f604ad56da95b9196d4630105733e"
+ },
+ "versions": {
+  "python": "3.14.3",
+  "torch": "2.10.0+cu130",
+  "transformers": "5.5.3",
+  "tokenizers": "0.22.2",
+  "scikit-learn": "1.8.0",
+  "numpy": "2.3.5",
+  "pandas": "3.0.1",
+  "torch-optimi": "0.3.3"
+ },
+ "data_root": "E:/AI/MODERA",
+ "ckpt_roots": {
+  "rel": "E:/AI/MODERA",
+  "dev": "E:/AI/MODERA_dev"
+ },
+ "backends": {
+  "rel": {
+   "root": "E:/AI/MODERA_G0C/rel",
+   "code": {
+    "eval.py": "fe660362da7d383fda10e90e1d8c7e8fcb79fb9b312511e6fee2e5fe248a855d",
+    "data_loader.py": "3292ca87325ceda48250fa6cac0a460b2bbd099762ca6eaedebfecfcb3e24780",
+    "model.py": "bae47d7b0eaa2e468b2430d39c1852c96d7d7b8c2fd6f0f1fb4745c6aed68ebc",
+    "metrics.py": "fb5f9646296a09c550f7e84c5bb8613f04d4467632b68e9b87b94a9725890f56"
+   },
+   "backbone": {
+    "dir": "E:/AI/MODERA/models/ModernBERT-large",
+    "files": {
+     "config.json": "55dca68059e98f0debf8eb63ab355c451c65b1f5d90fdca4754113fdaadd2cca",
+     "tokenizer.json": "9fd55248d51d33976b324fc11592e28071da7d41e0e9401dfb7082e30574b7b1",
+     "tokenizer_config.json": "3cd2017ff46d0a527e5d39cae39272eccfa1f19bb9f89b05d166aab2e38354e2",
+     "special_tokens_map.json": "ea97ecdbcc73713039d8d64dbb05e3689495c96657fbd9a18f5bed381be81049",
+     "model.safetensors": "44510fec5d3a81a1877f225637b869495f18e55f6f23a09abb9be0acc030295f"
+    }
+   }
+  },
+  "dev": {
+   "root": "E:/AI/MODERA_G0C/dev",
+   "code": {
+    "eval.py": "64d182371266947013f5caa07959fec4d7804771cb99347b1a5c396ac26e7b2d",
+    "data_loader.py": "3292ca87325ceda48250fa6cac0a460b2bbd099762ca6eaedebfecfcb3e24780",
+    "model.py": "bae47d7b0eaa2e468b2430d39c1852c96d7d7b8c2fd6f0f1fb4745c6aed68ebc",
+    "metrics.py": "fb5f9646296a09c550f7e84c5bb8613f04d4467632b68e9b87b94a9725890f56",
+    "line_data.py": "fe1a6e7647d6c21030bae65552c39aeb3bc1180834f968c600781ae716121c36",
+    "line_model.py": "cdcb8f43f92d5a6265d3693c6bb2ec884f800579e213c492a98a7ba55ff22c3a"
+   },
+   "backbone": {
+    "dir": "E:/AI/MODERA/models/ModernBERT-large",
+    "files": {
+     "config.json": "55dca68059e98f0debf8eb63ab355c451c65b1f5d90fdca4754113fdaadd2cca",
+     "tokenizer.json": "9fd55248d51d33976b324fc11592e28071da7d41e0e9401dfb7082e30574b7b1",
+     "tokenizer_config.json": "3cd2017ff46d0a527e5d39cae39272eccfa1f19bb9f89b05d166aab2e38354e2",
+     "special_tokens_map.json": "ea97ecdbcc73713039d8d64dbb05e3689495c96657fbd9a18f5bed381be81049",
+     "model.safetensors": "44510fec5d3a81a1877f225637b869495f18e55f6f23a09abb9be0acc030295f"
+    }
+   }
+  }
+ },
+ "data": {
+  "Thunderbird_B2/test.csv": "4608633c63cc15c348fce447dfe54ff8f3f785d7fb5490b2e5bd780749266f35",
+  "Thunderbird_B2/Thunderbird_B2_structured.csv": "7b5cf485d67e56a61049576277bbd34328e2b5b4df814eb36332ac1fe34ac727",
+  "Thunderbird_B1/test.csv": "f1d0985f1440722e0b52f45e5d18266c1bff0833d6e65b48825f9f00da782120",
+  "Thunderbird_B1/Thunderbird_B1_structured.csv": "00ef370036bc4f1fe51ebe95a05cf68354752f67da3fb8ae447bd6489353b90d",
+  "Thunderbird/val.csv": "86e25d80346e4999fd66780d4200602eaf4eb6387b6286429094e388cbe4c5fa",
+  "Thunderbird/test.csv": "7d5032658b5ff357408faddfce3c1466ac0249e7672676a94af8328bc84d0587",
+  "Thunderbird/Thunderbird.log_structured.csv": "0675177db6456557f24a5d9558fd2f30e2b94ed6086eee4c2c1ffb106442de26",
+  "BGL/BGL.log_structured.csv": "9458e67a2b3e84277cf0ee5be7fc06447122f28919d33a4ca1de63cdbd712751",
+  "BGL/val.csv": "dd25676232ff86f6ed591826638882e40bf3db81a216a8ac2c7421d7fb268bd7",
+  "BGL/test.csv": "ea4ef706c949b7d2ef8275573cf4dc0e41f2072419ba1d808a37a64ed20dabdd",
+  "BGL/train.csv": "ae0e587ff4b8ccefdfa23dfbb836ed419e83112cd3630febf149bd4d2106e2b5",
+  "Liberty/liberty2_structured.csv": "b14c4b1e35208a88eeebb7d3252851ea0798b1a25de93739acaed318a96eba7e",
+  "Liberty/train.csv": "f1c3b11d4b08f7c7ba46f70b76a7b066543949e09373d6032603e2d503c89a65",
+  "Liberty/val.csv": "858de8f13fdba4b93b388e9dd8fa1acf23301fb8346add8ab06f416763188c76",
+  "Liberty/test.csv": "a67a07421c09e9e5920006862e7f8498136463a526380b47a81336e0f76f5a97",
+  "Thunderbird_B4/test.csv": "e87b56479e3831e57c799e66788478d3da4ef24b70cc01997d5ed4a28459c4a8",
+  "Thunderbird_B4/Thunderbird_B4_structured.csv": "a5180ee3f31dce7e63d6b26231540b283a4c52dfd4729bc23967dc2b018eae12"
+ },
+ "label_index": {
+  "j18": {
+   "path": "E:/AI/MODERA/runs/framing/g7_label_index_j18.json",
+   "sha256": "f4fe57e235ce515132e21090225ed19f3860da42db44e38ede9724843c9654c9"
+  },
+  "j20": {
+   "path": "E:\\AI\\MODERA\\runs\\framing\\g7_label_index_j20.json",
+   "sha256": "a9f22e0f7330c7bc4e441e80eacbbcb2617118bc9a88f61c906261cd247582cb"
+  }
+ },
+ "models": {
+  "d0_ref": {
+   "role": "d0",
+   "backend": "rel",
+   "tag": "eval133",
+   "ref_eval": "E:/AI/MODERA/runs/eval133",
+   "ref_split": "BGL",
+   "ref_files": {
+    "report.json": "e0c35edf510017b4a2ca4c88f96c327c1c799e26e91134d1154ec36fc7dc1669",
+    "labels.npy": "40a1950bd1d3951288d68a087983ecf78061ae7daace0a5335ca573875cd3c46",
+    "test_probs.npy": "23096fe82bd7d662ad7d1fab2f2d24ded00e618f3c97ac38cdf8d42f45ad8608"
+   },
+   "source_ckpt": "runs/checkpoint106/best.pt",
+   "anomaly_id": 0,
+   "label2id": {
+    "normal": 1,
+    "anomaly": 0
+   },
+   "ckpt_path": "E:/AI/MODERA/runs/checkpoint106/best.pt",
+   "ckpt_sha256": "dfbb5943112f5f7efbf381d835536f8ea640ee33d55375c5150a213ea6d0c23e",
+   "ckpt_dataset": "BGL",
+   "size": 789638407,
+   "checkpoint_load": "full",
+   "config": {
+    "dataset": "BGL",
+    "max_token_len": 4096,
+    "pooling": "attention",
+    "use_mlp_head": false,
+    "head_hidden": 512,
+    "use_proj_head": false,
+    "param_dtype": "torch.bfloat16",
+    "autocast_dtype": null,
+    "dedup": "<missing>",
+    "line_loss": "<missing>",
+    "model_path": "models/ModernBERT-large",
+    "attn_implementation": "sdpa",
+    "run_tag": "d0_s0",
+    "seed": 0,
+    "torch_version": "2.10.0+cu130",
+    "transformers_version": "5.5.3",
+    "optimi_version": "0.3.3",
+    "gpu_name": "NVIDIA GeForce RTX 5090"
+   },
+   "tensor_dtypes": [
+    "torch.bfloat16",
+    "torch.float32"
+   ]
+  },
+  "pub_checkpoint11": {
+   "role": "pub",
+   "backend": "rel",
+   "tag": "eval12",
+   "ref_eval": "E:/AI/MODERA/runs/eval12",
+   "ref_split": "Thunderbird",
+   "ref_files": {
+    "report.json": "67b6bd28bf6d7fa171a2642ede61a49322dccc5235c4bc4e3ce7a157fb8027e4",
+    "labels.npy": "f74319372c11e16204c8e31f3b657774340c348725e29e632fe9abbf6a2fb2c5",
+    "test_probs.npy": "13f64feae1662dbc3966f6c9e8ad6179e3b1be4ee62eded111fd30ec61b1fdd0"
+   },
+   "source_ckpt": "runs/checkpoint11/best.pt",
+   "anomaly_id": 0,
+   "label2id": {
+    "normal": 1,
+    "anomaly": 0
+   },
+   "ckpt_path": "E:/AI/MODERA/runs/checkpoint11/best.pt",
+   "ckpt_sha256": "5837fef38ac182f9dd5dbc57dbdfcd4c81547ed67c57b8015030c85589769673",
+   "ckpt_dataset": "Thunderbird",
+   "size": 789638215,
+   "checkpoint_load": "full",
+   "config": {
+    "dataset": "Thunderbird",
+    "max_token_len": 4096,
+    "pooling": "attention",
+    "use_mlp_head": false,
+    "head_hidden": 512,
+    "use_proj_head": false,
+    "param_dtype": "<missing>",
+    "autocast_dtype": "<missing>",
+    "dedup": "<missing>",
+    "line_loss": "<missing>",
+    "model_path": "models/ModernBERT-large",
+    "attn_implementation": "sdpa",
+    "run_tag": "best_4096_thunderbird_seed0",
+    "seed": 0,
+    "torch_version": "2.10.0+cu130",
+    "transformers_version": "5.5.3",
+    "optimi_version": "0.3.3",
+    "gpu_name": "NVIDIA GeForce RTX 5090"
+   },
+   "tensor_dtypes": [
+    "torch.bfloat16",
+    "torch.float32"
+   ]
+  },
+  "pub_checkpoint31": {
+   "role": "pub",
+   "backend": "rel",
+   "tag": "eval50",
+   "ref_eval": "E:/AI/MODERA/runs/eval50",
+   "ref_split": "Thunderbird",
+   "ref_files": {
+    "report.json": "9190460ee90c3c1c5854465ac287e416bf725fe88b682cbedfe5dad58289d4fa",
+    "labels.npy": "f74319372c11e16204c8e31f3b657774340c348725e29e632fe9abbf6a2fb2c5",
+    "test_probs.npy": "1c50b499aaf2ff669ae8a2e84e27bc5e186fc4bfa7f1b0c6ac410e081095edeb"
+   },
+   "source_ckpt": "runs/checkpoint31/best.pt",
+   "anomaly_id": 0,
+   "label2id": {
+    "normal": 1,
+    "anomaly": 0
+   },
+   "ckpt_path": "E:/AI/MODERA/runs/checkpoint31/best.pt",
+   "ckpt_sha256": "921de2f71ddbabc8bc57cdc2d409aa7b1ee346344acc95abc2069e318f06f66b",
+   "ckpt_dataset": "Thunderbird",
+   "size": 789638215,
+   "checkpoint_load": "full",
+   "config": {
+    "dataset": "Thunderbird",
+    "max_token_len": 4096,
+    "pooling": "attention",
+    "use_mlp_head": false,
+    "head_hidden": 512,
+    "use_proj_head": false,
+    "param_dtype": "<missing>",
+    "autocast_dtype": "<missing>",
+    "dedup": "<missing>",
+    "line_loss": "<missing>",
+    "model_path": "models/ModernBERT-large",
+    "attn_implementation": "sdpa",
+    "run_tag": "tbird_s12",
+    "seed": 12,
+    "torch_version": "2.10.0+cu130",
+    "transformers_version": "5.5.3",
+    "optimi_version": "0.3.3",
+    "gpu_name": "NVIDIA GeForce RTX 5090"
+   },
+   "tensor_dtypes": [
+    "torch.bfloat16",
+    "torch.float32"
+   ]
+  },
+  "pub_checkpoint32": {
+   "role": "pub",
+   "backend": "rel",
+   "tag": "eval52",
+   "ref_eval": "E:/AI/MODERA/runs/eval52",
+   "ref_split": "Thunderbird",
+   "ref_files": {
+    "report.json": "9dd9d7df1e85acb708cf009ad531fde80d86a046af6e3e51c47dff85b45d66bc",
+    "labels.npy": "f74319372c11e16204c8e31f3b657774340c348725e29e632fe9abbf6a2fb2c5",
+    "test_probs.npy": "0b443b97dfc2d5260bdf3c07e8a563e51f47110c1d81830041a8effda16531f0"
+   },
+   "source_ckpt": "runs/checkpoint32/best.pt",
+   "anomaly_id": 0,
+   "label2id": {
+    "normal": 1,
+    "anomaly": 0
+   },
+   "ckpt_path": "E:/AI/MODERA/runs/checkpoint32/best.pt",
+   "ckpt_sha256": "e94edcfc38b8b924ebb9067fb1648bc523f7411defd347be3875166ad77aaec4",
+   "ckpt_dataset": "Thunderbird",
+   "size": 789638215,
+   "checkpoint_load": "full",
+   "config": {
+    "dataset": "Thunderbird",
+    "max_token_len": 4096,
+    "pooling": "attention",
+    "use_mlp_head": false,
+    "head_hidden": 512,
+    "use_proj_head": false,
+    "param_dtype": "<missing>",
+    "autocast_dtype": "<missing>",
+    "dedup": "<missing>",
+    "line_loss": "<missing>",
+    "model_path": "models/ModernBERT-large",
+    "attn_implementation": "sdpa",
+    "run_tag": "tbird_s42",
+    "seed": 42,
+    "torch_version": "2.10.0+cu130",
+    "transformers_version": "5.5.3",
+    "optimi_version": "0.3.3",
+    "gpu_name": "NVIDIA GeForce RTX 5090"
+   },
+   "tensor_dtypes": [
+    "torch.bfloat16",
+    "torch.float32"
+   ]
+  },
+  "m1_tb_M_s12": {
+   "role": "m1",
+   "backend": "dev",
+   "tag": "m1_tb_M_s12",
+   "ref_eval": "E:/AI/MODERA_dev/runs/eval35",
+   "ref_split": "Thunderbird",
+   "ref_files": {
+    "report.json": "e61251fa3804feaba4fd127bfa0b0ab4229a93f00dcabce90fbc9c14757dd13a",
+    "labels.npy": "f74319372c11e16204c8e31f3b657774340c348725e29e632fe9abbf6a2fb2c5",
+    "test_probs.npy": "6ad8d8deafce72a14c4e92d56191f5b4d5091973fc683448db30bf42d2940dc6"
+   },
+   "source_ckpt": "runs/checkpoint20/best.pt",
+   "anomaly_id": 0,
+   "label2id": {
+    "normal": 1,
+    "anomaly": 0
+   },
+   "ckpt_path": "E:/AI/MODERA_dev/runs/checkpoint20/best.pt",
+   "ckpt_sha256": "f2d25f76413750976f58fd797c9256f838f543d4cec9f6b566c6d6f9274a2af6",
+   "ckpt_dataset": "Thunderbird",
+   "size": 789647229,
+   "checkpoint_load": "full",
+   "config": {
+    "dataset": "Thunderbird",
+    "max_token_len": 2048,
+    "pooling": "attention",
+    "use_mlp_head": false,
+    "head_hidden": 512,
+    "use_proj_head": false,
+    "param_dtype": "torch.bfloat16",
+    "autocast_dtype": null,
+    "dedup": true,
+    "line_loss": 1.0,
+    "model_path": "models/ModernBERT-large",
+    "attn_implementation": "sdpa",
+    "run_tag": "m1_tb_M_s12",
+    "seed": 12,
+    "torch_version": "2.10.0+cu130",
+    "transformers_version": "5.5.3",
+    "optimi_version": "0.3.3",
+    "gpu_name": "NVIDIA GeForce RTX 5090"
+   },
+   "tensor_dtypes": [
+    "torch.bfloat16",
+    "torch.float32"
+   ]
+  },
+  "m1_tb_M_s42": {
+   "role": "m1",
+   "backend": "dev",
+   "tag": "m1_tb_M_s42",
+   "ref_eval": "E:/AI/MODERA_dev/runs/eval39",
+   "ref_split": "Thunderbird",
+   "ref_files": {
+    "report.json": "8f0dbd188207612da9293ce17ba5345741a7ce71b3e79c3c236138d1a84f82a2",
+    "labels.npy": "f74319372c11e16204c8e31f3b657774340c348725e29e632fe9abbf6a2fb2c5",
+    "test_probs.npy": "e7dea90f99c327339d11e748e650392b17e1d0728ff72a3eddfdff85ca9face0"
+   },
+   "source_ckpt": "runs/checkpoint22/best.pt",
+   "anomaly_id": 0,
+   "label2id": {
+    "normal": 1,
+    "anomaly": 0
+   },
+   "ckpt_path": "E:/AI/MODERA_dev/runs/checkpoint22/best.pt",
+   "ckpt_sha256": "8c5bb8c1e6dbd78e0282198a40ec6c17ebd79bbbea45cecc4e972a89af471d7a",
+   "ckpt_dataset": "Thunderbird",
+   "size": 789647229,
+   "checkpoint_load": "full",
+   "config": {
+    "dataset": "Thunderbird",
+    "max_token_len": 2048,
+    "pooling": "attention",
+    "use_mlp_head": false,
+    "head_hidden": 512,
+    "use_proj_head": false,
+    "param_dtype": "torch.bfloat16",
+    "autocast_dtype": null,
+    "dedup": true,
+    "line_loss": 1.0,
+    "model_path": "models/ModernBERT-large",
+    "attn_implementation": "sdpa",
+    "run_tag": "m1_tb_M_s42",
+    "seed": 42,
+    "torch_version": "2.10.0+cu130",
+    "transformers_version": "5.5.3",
+    "optimi_version": "0.3.3",
+    "gpu_name": "NVIDIA GeForce RTX 5090"
+   },
+   "tensor_dtypes": [
+    "torch.bfloat16",
+    "torch.float32"
+   ]
+  },
+  "m1_tb_M_s123": {
+   "role": "m1",
+   "backend": "dev",
+   "tag": "m1_tb_M_s123",
+   "ref_eval": "E:/AI/MODERA_dev/runs/eval43",
+   "ref_split": "Thunderbird",
+   "ref_files": {
+    "report.json": "26bbd4a9e8295ee4944b1a0fd1dd4df5b4ffddeebf97c8846ab7db19867fa7cc",
+    "labels.npy": "f74319372c11e16204c8e31f3b657774340c348725e29e632fe9abbf6a2fb2c5",
+    "test_probs.npy": "6b7c51c59f72bde81d1dc7f01bbded2fd872a92ac8aa156b4ff1d20811e274fc"
+   },
+   "source_ckpt": "runs/checkpoint24/best.pt",
+   "anomaly_id": 0,
+   "label2id": {
+    "normal": 1,
+    "anomaly": 0
+   },
+   "ckpt_path": "E:/AI/MODERA_dev/runs/checkpoint24/best.pt",
+   "ckpt_sha256": "0ad5d0b515bae42f405877d5f25fbec160156c2ed434131b0bd16b8668da0667",
+   "ckpt_dataset": "Thunderbird",
+   "size": 789647229,
+   "checkpoint_load": "full",
+   "config": {
+    "dataset": "Thunderbird",
+    "max_token_len": 2048,
+    "pooling": "attention",
+    "use_mlp_head": false,
+    "head_hidden": 512,
+    "use_proj_head": false,
+    "param_dtype": "torch.bfloat16",
+    "autocast_dtype": null,
+    "dedup": true,
+    "line_loss": 1.0,
+    "model_path": "models/ModernBERT-large",
+    "attn_implementation": "sdpa",
+    "run_tag": "m1_tb_M_s123",
+    "seed": 123,
+    "torch_version": "2.10.0+cu130",
+    "transformers_version": "5.5.3",
+    "optimi_version": "0.3.3",
+    "gpu_name": "NVIDIA GeForce RTX 5090"
+   },
+   "tensor_dtypes": [
+    "torch.bfloat16",
+    "torch.float32"
+   ]
+  },
+  "m1_tb_C_s12": {
+   "role": "m1",
+   "backend": "dev",
+   "tag": "m1_tb_C_s12",
+   "ref_eval": "E:/AI/MODERA_dev/runs/eval37",
+   "ref_split": "Thunderbird",
+   "ref_files": {
+    "report.json": "e75e4a533c161dece5de124b3a8f7fcc9e34ea927a2ffc09e1d5a3215c885d09",
+    "labels.npy": "f74319372c11e16204c8e31f3b657774340c348725e29e632fe9abbf6a2fb2c5",
+    "test_probs.npy": "8573bcb8a007c4e972775cceac0164d37e8cd5f7e1a95e03ec208d7d04374cbc"
+   },
+   "source_ckpt": "runs/checkpoint21/best.pt",
+   "anomaly_id": 0,
+   "label2id": {
+    "normal": 1,
+    "anomaly": 0
+   },
+   "ckpt_path": "E:/AI/MODERA_dev/runs/checkpoint21/best.pt",
+   "ckpt_sha256": "855d90127d41101e51fbc993dea4123a832ba5b1016e67047fdfd09a00c1a907",
+   "ckpt_dataset": "Thunderbird",
+   "size": 789638407,
+   "checkpoint_load": "full",
+   "config": {
+    "dataset": "Thunderbird",
+    "max_token_len": 2048,
+    "pooling": "attention",
+    "use_mlp_head": false,
+    "head_hidden": 512,
+    "use_proj_head": false,
+    "param_dtype": "torch.bfloat16",
+    "autocast_dtype": null,
+    "dedup": true,
+    "line_loss": 0.0,
+    "model_path": "models/ModernBERT-large",
+    "attn_implementation": "sdpa",
+    "run_tag": "m1_tb_C_s12",
+    "seed": 12,
+    "torch_version": "2.10.0+cu130",
+    "transformers_version": "5.5.3",
+    "optimi_version": "0.3.3",
+    "gpu_name": "NVIDIA GeForce RTX 5090"
+   },
+   "tensor_dtypes": [
+    "torch.bfloat16",
+    "torch.float32"
+   ]
+  },
+  "m1_tb_C_s42": {
+   "role": "m1",
+   "backend": "dev",
+   "tag": "m1_tb_C_s42",
+   "ref_eval": "E:/AI/MODERA_dev/runs/eval41",
+   "ref_split": "Thunderbird",
+   "ref_files": {
+    "report.json": "8468973695250638fa65901e32770bb66da4183f02037418ecd00df31c462c3a",
+    "labels.npy": "f74319372c11e16204c8e31f3b657774340c348725e29e632fe9abbf6a2fb2c5",
+    "test_probs.npy": "88c8afef19fd266c4d1c3287ae5c86f9f1e6c885296f7695ba0b5d7422a21e42"
+   },
+   "source_ckpt": "runs/checkpoint23/best.pt",
+   "anomaly_id": 0,
+   "label2id": {
+    "normal": 1,
+    "anomaly": 0
+   },
+   "ckpt_path": "E:/AI/MODERA_dev/runs/checkpoint23/best.pt",
+   "ckpt_sha256": "6eeb8f6bed6691f396aaeff2b83da0d0e8465d7af8f50f2fc077285c49ed07ad",
+   "ckpt_dataset": "Thunderbird",
+   "size": 789638407,
+   "checkpoint_load": "full",
+   "config": {
+    "dataset": "Thunderbird",
+    "max_token_len": 2048,
+    "pooling": "attention",
+    "use_mlp_head": false,
+    "head_hidden": 512,
+    "use_proj_head": false,
+    "param_dtype": "torch.bfloat16",
+    "autocast_dtype": null,
+    "dedup": true,
+    "line_loss": 0.0,
+    "model_path": "models/ModernBERT-large",
+    "attn_implementation": "sdpa",
+    "run_tag": "m1_tb_C_s42",
+    "seed": 42,
+    "torch_version": "2.10.0+cu130",
+    "transformers_version": "5.5.3",
+    "optimi_version": "0.3.3",
+    "gpu_name": "NVIDIA GeForce RTX 5090"
+   },
+   "tensor_dtypes": [
+    "torch.bfloat16",
+    "torch.float32"
+   ]
+  },
+  "m1_tb_C_s123": {
+   "role": "m1",
+   "backend": "dev",
+   "tag": "m1_tb_C_s123",
+   "ref_eval": "E:/AI/MODERA_dev/runs/eval45",
+   "ref_split": "Thunderbird",
+   "ref_files": {
+    "report.json": "b9be709aa30948c6c2e7aadcb1044dfa9a2e3971b54655f4aa8aa067d1a00e3e",
+    "labels.npy": "f74319372c11e16204c8e31f3b657774340c348725e29e632fe9abbf6a2fb2c5",
+    "test_probs.npy": "ab944817487b636f8ad9821fd3a412649f016efffe388e361a0df7dbf0a73480"
+   },
+   "source_ckpt": "runs/checkpoint25/best.pt",
+   "anomaly_id": 0,
+   "label2id": {
+    "normal": 1,
+    "anomaly": 0
+   },
+   "ckpt_path": "E:/AI/MODERA_dev/runs/checkpoint25/best.pt",
+   "ckpt_sha256": "a1baff12f9c7070824b5c8b77d4387f75e7eb97148df91bf045a76eeb97816b7",
+   "ckpt_dataset": "Thunderbird",
+   "size": 789638471,
+   "checkpoint_load": "full",
+   "config": {
+    "dataset": "Thunderbird",
+    "max_token_len": 2048,
+    "pooling": "attention",
+    "use_mlp_head": false,
+    "head_hidden": 512,
+    "use_proj_head": false,
+    "param_dtype": "torch.bfloat16",
+    "autocast_dtype": null,
+    "dedup": true,
+    "line_loss": 0.0,
+    "model_path": "models/ModernBERT-large",
+    "attn_implementation": "sdpa",
+    "run_tag": "m1_tb_C_s123",
+    "seed": 123,
+    "torch_version": "2.10.0+cu130",
+    "transformers_version": "5.5.3",
+    "optimi_version": "0.3.3",
+    "gpu_name": "NVIDIA GeForce RTX 5090"
+   },
+   "tensor_dtypes": [
+    "torch.bfloat16",
+    "torch.float32"
+   ]
+  },
+  "b_e1t_s0": {
+   "role": "e1t",
+   "backend": "rel",
+   "tag": "b_e1t_s0",
+   "ref_eval": "E:\\AI\\MODERA\\runs\\eval167",
+   "ref_split": "Thunderbird",
+   "ref_files": {
+    "report.json": "ecbadbb403142acc640bb50284c4ca9ef3cc2a04c126efc7fdecc3adc263a5c2",
+    "labels.npy": "f74319372c11e16204c8e31f3b657774340c348725e29e632fe9abbf6a2fb2c5",
+    "test_probs.npy": "e03a1661f9bc794edbce417a995496ef971874efe1a952411c8676b91755e763"
+   },
+   "source_ckpt": "runs/checkpoint123/best.pt",
+   "anomaly_id": 0,
+   "label2id": {
+    "anomaly": 0,
+    "normal": 1
+   },
+   "ckpt_path": "E:\\AI\\MODERA\\runs\\checkpoint123\\best.pt",
+   "ckpt_sha256": "55519236758f43a72b8712c3c1202146aa04d77e53a96e8688bb5ea6ed3b49da",
+   "ckpt_dataset": "Thunderbird"
+  },
+  "b_e1t_s12": {
+   "role": "e1t",
+   "backend": "rel",
+   "tag": "b_e1t_s12",
+   "ref_eval": "E:\\AI\\MODERA\\runs\\eval168",
+   "ref_split": "Thunderbird",
+   "ref_files": {
+    "report.json": "a8b22384c588a91792fb80921a291c020ced74769119a104c8d945c4f4a1149d",
+    "labels.npy": "f74319372c11e16204c8e31f3b657774340c348725e29e632fe9abbf6a2fb2c5",
+    "test_probs.npy": "0ed2b75738b83fc405b0ecd2cf714155cb7b20ade94e124e3dbb1f257d0c1cf2"
+   },
+   "source_ckpt": "runs/checkpoint124/best.pt",
+   "anomaly_id": 0,
+   "label2id": {
+    "anomaly": 0,
+    "normal": 1
+   },
+   "ckpt_path": "E:\\AI\\MODERA\\runs\\checkpoint124\\best.pt",
+   "ckpt_sha256": "eb722636d878a1c8b1ccf6b858e1b1888ccfa9d2d7c05abc4a91c54637e48773",
+   "ckpt_dataset": "Thunderbird"
+  },
+  "b_e1t_s42": {
+   "role": "e1t",
+   "backend": "rel",
+   "tag": "b_e1t_s42",
+   "ref_eval": "E:\\AI\\MODERA\\runs\\eval169",
+   "ref_split": "Thunderbird",
+   "ref_files": {
+    "report.json": "75fafdb5d9e040d533b71dd5db0ebe4a2d0493e9b3b6bccb635936cb20c23e4c",
+    "labels.npy": "f74319372c11e16204c8e31f3b657774340c348725e29e632fe9abbf6a2fb2c5",
+    "test_probs.npy": "0540c390e7bf4dbd6f71d4674dd83e056bb38bd1dcfa23efd21abc08cb7ed327"
+   },
+   "source_ckpt": "runs/checkpoint125/best.pt",
+   "anomaly_id": 0,
+   "label2id": {
+    "anomaly": 0,
+    "normal": 1
+   },
+   "ckpt_path": "E:\\AI\\MODERA\\runs\\checkpoint125\\best.pt",
+   "ckpt_sha256": "a011670494aee97a92ccd819f6e964165653975f9740f6c774bc6b4294564836",
+   "ckpt_dataset": "Thunderbird"
+  }
+ },
+ "sources": {
+  "g7_pins": [
+   "E:\\AI\\MODERA\\runs\\framing\\g0c\\g7_pins_20261126_203218.json",
+   "c0a61c0dcb2885f8d69690e75c389f3399b7929d008cc8509e24073e49b0b050"
+  ],
+  "stage2_start": [
+   "E:\\AI\\MODERA\\runs\\framing\\g7\\stage2_rel\\a1\\start.json",
+   "b48abd64ebc68f52b6af9ed80cb37f5a98e53dc929015911093d75ea887c8604"
+  ]
+ }
+}
